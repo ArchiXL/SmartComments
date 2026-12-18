@@ -9,6 +9,37 @@ on:
 
 jobs:
 
+  frontend:
+
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: resources/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: resources/frontend
+
+      - name: Build
+        run: npm run build
+        working-directory: resources/frontend
+
+      - name: Check committed bundle is up to date
+        run: |
+          if [ -n "$(git status --porcelain resources/frontend/dist)" ]; then
+            echo "::error::resources/frontend/dist is out of date. Run 'npm ci && npm run build' in resources/frontend and commit the result."
+            git status --short resources/frontend/dist
+            exit 1
+          fi
+
   test:
 
     runs-on: ubuntu-22.04

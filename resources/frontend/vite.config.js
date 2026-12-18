@@ -24,6 +24,11 @@ export default defineConfig(({ command }) => ({
         addNominComment()
     ],
     define: {
+        // Library mode does not replace process.env.NODE_ENV, and Vite 8 no
+        // longer applies the 'process.env' define to it, so define it
+        // explicitly. Without it the bundle references the Node-only
+        // global 'process' and throws in the browser.
+        'process.env.NODE_ENV': JSON.stringify('production'),
         'process.env': {},
     },
     build: {
